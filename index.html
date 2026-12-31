@@ -19,7 +19,7 @@ svg.lucide{width:18px;height:18px;flex:none}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
 .logo,.tile{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,#10b981,#0d9488);color:#fff}
 .month{display:flex;align-items:center;justify-content:space-between;width:192px;height:37px;padding:0 10px;background:#f1f5f9;border-radius:12px;font-weight:500}
-main{max-width:640px;margin:auto;padding:24px 16px 96px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+main{max-width:640px;margin:auto;padding:24px 16px 150px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 .card{background:#fff;border:1px solid #f1f5f9;border-radius:16px;box-shadow:0 1px 3px #0f172a12;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{padding:16px;gap:12px}.stat b{font-size:19px}.stat small{font-size:11px}
@@ -70,7 +70,7 @@ const firebaseConfig = {
 <form class="card" style="width:100%;max-width:360px"><h1>Pere Säästud</h1><label>E-post<input name="email" type="email" required></label><label>Parool<input name="pass" type="password" required></label><button class="btn">Logi sisse</button><small id="lerr" style="color:#be123c"></small></form></div>
 <div class="ban" id="ban" role="status">Laen andmeid…</div>
 <header><div class="logo"><i data-lucide="piggy-bank"></i></div><button id="today" data-info="T" style="font-size:10px;line-height:1.3;color:#64748b"></button><div class="month" style="width:168px"><button data-m="-1" aria-label="Eelmine kuu"><i data-lucide="chevron-left"></i></button><span id="mon"></span><button data-m="1" aria-label="Järgmine kuu"><i data-lucide="chevron-right"></i></button></div></header>
-<main id="main"></main><nav id="nav"></nav><div id="modal" hidden></div>
+<main id="main"></main><button class="btn" data-open="expenses" style="position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:4;border-radius:99px;height:48px;box-shadow:0 4px 14px #0f172a40">＋ Kulu</button><nav id="nav"></nav><div id="modal" hidden></div>
 <script>
 const $=id=>document.getElementById(id),today=new Date().toLocaleDateString('sv-SE');
 let CATS={Toidukorv:['shopping-cart','#10b981','#ecfdf5','#047857'],Kütus:['fuel','#f59e0b','#fffbeb','#b45309'],Lapsed:['baby','#ec4899','#fdf2f8','#be185d'],Kodukulud:['home','#6366f1','#eef2ff','#4338ca'],Muu:['ellipsis','#64748b','#f1f5f9','#475569']};
@@ -176,11 +176,11 @@ if(k==='bills'&&!id&&filter!=='all')x.by=filter;
 if(k==='expenses'&&id)cat=x.cat;let payer=x.by;try{payer=payer||localStorage.getItem('payer')}catch(e){}
 const f=(l,n,v='',a='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${a}></label>`,money=f('Summa (€)','amount',(k==='bills'&&id?amt(x,month):x.amount)||'','inputmode="decimal" pattern="\\s*[0-9]+([.,][0-9]{1,2})?\\s*" title="Näiteks 1250,50" required');
 const sel=(n,o,v)=>`<select name="${n}">${o.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
-const body={recur:['Muuda korduvat tulu',f('Kirjeldus','title',x.title,'required')+money+f('Kuupäev igas kuus','day',x.day,'type="number" min="1" max="31" required')+`<label>Kes${sel('who',[['n1',D.n1],['n2',D.n2]],x.who)}</label><label>Liik${sel('type',Object.entries(TY),x.type)}</label><small>Muudatus kehtib järgmistest kordadest.</small>`],expenses:[id?'Muuda kulu':'Lisa uus kulu',`<label>Summa (€)<input class="big" name="amount" value="${x.amount||''}" pattern="\\s*[0-9]+([.,][0-9]{1,2})?\\s*" title="Näiteks 45,50" inputmode="decimal" placeholder="nt 45.50" required></label><div class="grid">${Object.keys(CATS).map(c=>`<button type="button" class="cat ${c===cat?'on':''}" data-cat="${esc(c)}">${ic(CATS[c][0])}${esc(c)}</button>`).join('')}<button type="button" class="cat" data-open="cats">${ic('plus')}Uus</button></div><div class="grid"><label>Kes maksis?<select name="by"><option value="n1">${esc(D.n1)}</option><option value="n2" ${payer==='n2'?'selected':''}>${esc(D.n2)}</option></select></label><label>Kuupäev${dt('date',d)}</label></div><label>Kirjeldus (valikuline)<input name="title" value="${esc(x.title||'')}"></label><label>Arvesta kuusse<select name="over"><option value="">Automaatne</option>${[prev(month),month,next(month)].map(m=>`<option value="${m}" ${x.over===m?'selected':''}>${label(m)}</option>`).join('')}</select></label>`],
+const body={recur:['Muuda korduvat tulu',f('Kirjeldus','title',x.title,'required')+money+f('Kuupäev igas kuus','day',x.day,'type="number" min="1" max="31" required')+`<label>Kes${sel('who',[['n1',D.n1],['n2',D.n2]],x.who)}</label><label>Liik${sel('type',Object.entries(TY),x.type)}</label><small>Muudatus kehtib järgmistest kordadest.</small>`],expenses:[id?'Muuda kulu':'Lisa uus kulu',`<label>Summa (€)<input class="big" name="amount" value="${x.amount||''}" pattern="\\s*[0-9]+([.,][0-9]{1,2})?\\s*" title="Näiteks 45,50" inputmode="decimal" placeholder="nt 45.50" required></label><div class="grid">${Object.keys(CATS).map(c=>`<button type="button" class="cat ${c===cat?'on':''}" data-cat="${esc(c)}">${ic(CATS[c][0])}${esc(c)}</button>`).join('')}<button type="button" class="cat" data-open="cats">${ic('plus')}Uus</button></div><details ${id?'open':''}><summary style="color:#059669;font-weight:500;padding:6px 0">Maksja: ${esc(payer==='n2'?D.n2:D.n1)} • ${id?dm(d):'täna'} • muuda</summary><div style="display:grid;gap:14px;margin-top:10px"><div class="grid"><label>Kes maksis?<select name="by"><option value="n1">${esc(D.n1)}</option><option value="n2" ${payer==='n2'?'selected':''}>${esc(D.n2)}</option></select></label><label>Kuupäev${dt('date',d)}</label></div><label>Kirjeldus (valikuline)<input name="title" value="${esc(x.title||'')}"></label><label>Arvesta kuusse<select name="over"><option value="">Automaatne</option>${[prev(month),month,next(month)].map(m=>`<option value="${m}" ${x.over===m?'selected':''}>${label(m)}</option>`).join('')}</select></label></div></details>`],
 incomes:[id?'Muuda tulu':'Lisa tulu',`<label>Kes<select name="who"><option value="n1">${esc(D.n1)}</option><option value="n2" ${x.who==='n2'?'selected':''}>${esc(D.n2)}</option></select></label>`+f('Kirjeldus','title',x.title||'Palk','required')+money+`<label>Liik<select name="type">${Object.entries(TY).map(([k,t])=>`<option value="${k}" ${(id?ty(x):'salary')===k?'selected':''}>${t}</option>`).join('')}</select></label><label>Laekumise kuupäev${dt('date',d)}</label>${x.rid?'':'<label class="row"><input type="checkbox" name="rec">Kordub iga kuu samal kuupäeval</label>'}<label class="row"><input type="checkbox" name="starts" ${(id?x.starts:true)?'checked':''}>Alustab uut kuud (sinu põhipalk)</label><label>Arvesta kuusse<select name="over"><option value="">Automaatne</option>${[prev(month),month,next(month)].map(m=>`<option value="${m}" ${x.over===m?'selected':''}>${label(m)}</option>`).join('')}</select></label>`],
-bills:[id?'Muuda arvet':'Lisa uus arve',f('Arve nimi','title',x.title||'','required')+money+`<label>Kes maksab?<select name="by">${[['','Määramata'],['n1',D.n1],['n2',D.n2],['both','Koos']].map(([v,t])=>`<option value="${v}" ${x.by===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`+f('Kategooria','cat',x.cat||'')+f('Kuupäev (1–31)','day',x.day||10,'type="number" min="1" max="31" required')+`<label class="row"><input type="checkbox" name="rec" ${x.rec===false?'':'checked'}>Kordub iga kuu</label><label class="row"><input type="checkbox" name="vary" ${x.vary?'checked':''}>Summa on iga kuu erinev</label>${x.vary?'<small>Summa muutub ainult vaadatavas kuus.</small>':''}`],
+bills:[id?'Muuda arvet':'Lisa uus arve',f('Arve nimi','title',x.title||'','required')+money+`<label>Kes maksab?<select name="by">${[['','Määramata'],['n1',D.n1],['n2',D.n2],['both','Koos']].map(([v,t])=>`<option value="${v}" ${x.by===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`+f('Kategooria','cat',x.cat||'')+f('Kuupäev (1–31)','day',x.day||10,'type="number" min="1" max="31" required')+f('Alates kuust (tühi = alati)','from',id?x.from||'':month,'type="month"')+`<label class="row"><input type="checkbox" name="rec" ${x.rec===false?'':'checked'}>Kordub iga kuu</label><label class="row"><input type="checkbox" name="vary" ${x.vary?'checked':''}>Summa on iga kuu erinev</label>${x.vary?'<small>Summa muutub ainult vaadatavas kuus.</small>':''}`],
 goals:['Uus eesmärk',f('Eesmärk','title','','required')+money+f('Tähtaeg','due','','type="month"')],plus:['Lisa säästudele',money+'<label class="row"><input type="checkbox" name="carry">Eelmise kuu ülejäägist</label>'],cats:['Uus kategooria',f('Nimi','title','','required maxlength="20"')+`<div class="pick">${['gift','car','heart-pulse','shirt','utensils','coffee','dumbbell','paw-print','plane','gamepad-2','pill','graduation-cap','wrench','smartphone','sofa','ticket'].map((n,i)=>`<label><input type="radio" name="icon" value="${n}" ${i?'':'checked'}><span>${ic(n)}</span></label>`).join('')}</div><div class="pick">${(l=>l.length?l:PAL)(PAL.filter(p=>!Object.values(CATS).some(v=>v[1]===p))).map((c,i)=>`<label><input type="radio" name="color" value="${c}" ${i?'':'checked'}><span style="background:${c}"></span></label>`).join('')}</div>`],minus:['Võta välja',money]}[k];
-$('modal').innerHTML=`<form class="card" data-f="${spec}"><h2>${body[0]}</h2>${body[1]}<button class="btn">Salvesta</button>${k==='bills'&&id?`<button type="button" class="btn" style="background:#fff1f2;color:#be123c" data-delbill="${id}">Kustuta arve</button>`:''}<button type="button" class="btn gray" data-close>Loobu</button></form>`;$('modal').hidden=false;window.lucide&&lucide.createIcons()}
+$('modal').innerHTML=`<form class="card" data-f="${spec}"><h2>${body[0]}</h2>${body[1]}<button class="btn">Salvesta</button>${k==='bills'&&id?`<button type="button" class="btn" style="background:#fff1f2;color:#be123c" data-delbill="${id}">Kustuta arve</button>`:''}<button type="button" class="btn gray" data-close>Loobu</button></form>`;$('modal').hidden=false;window.lucide&&lucide.createIcons();if(k==='expenses'&&!id)$('modal').querySelector('[name=amount]')?.focus()}
 document.addEventListener('change',ev=>{const t=ev.target,f=t.form;if(t.type==='date')t.previousElementSibling.textContent=dm(t.value);
 if(f&&String(f.dataset.f).startsWith('incomes')&&(t.name==='who'||t.name==='type'))f.starts.checked=f.who.value==='n1'&&f.type.value==='salary'});
 document.addEventListener('click',ev=>{
@@ -217,7 +217,8 @@ if(rec){ok=id?await patch(k,id,v):true;if(ok)ok=await put('recur',{id:uid(),titl
 if(ok&&v.date>today){say('Lisandub automaatselt '+dm(v.date));setTimeout(()=>say(''),5000)}}
 else if(id){if(k==='bills'){const b=D.bills.find(b=>b.id==id),old=amt(b,month),p=prev(month);
 if(v.vary){v.vals={...b.vals,[month]:v.amount};delete v.amount}
-else if(v.amount!==old||b.vary)v.hist={...Object.fromEntries(Object.entries(b.hist||{}).filter(([m])=>m<p)),[p]:old};else delete v.amount;if(!v.rec)v.month=month}
+else if(v.amount!==old||b.vary){const h={...b.hist};h[p]??=old;
+if(month<period(today,Date.now())){h[month]=v.amount;delete v.amount}else for(const m in h)if(m>=month)delete h[m];v.hist=h}else delete v.amount;if(!v.rec)v.month=month}
 ok=await patch(k,id,{...v,...(k==='expenses'&&{cat})})}
 else ok=await put(k,{id:uid(),month,...(k==='expenses'&&{cat}),...(k==='bills'&&{paid:[],from:month}),...(v.vary&&{vals:{[month]:v.amount}}),...v})}}
 if(!ok)return;$('modal').hidden=true;shown='';render();
@@ -231,19 +232,22 @@ D.bills.forEach(x=>Object.entries(x.vals||{}).forEach(([m,a])=>R.push(['Arve kuu
 D.goals.forEach(x=>R.push(['Säästueesmärk',x.due||'',x.title,n(saved(x)),'','eesmärk '+n(x.amount)]));
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv'}));a.download='pere-saastud-'+today+'.csv';a.click()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toLocaleDateString('sv-SE')!==today)location.reload()});
-addEventListener('offline',()=>say('Internet puudub. Ära sulge äppi enne, kui ühendus taastub.'));addEventListener('online',()=>say(''));
+addEventListener('offline',()=>say(OFF));addEventListener('online',()=>say(''));
+const OFF='Internet puudub. Kirjed salvestatakse telefoni ja saadetakse, kui avad äpi uuesti võrgus.';
 let late=false;const typing=()=>document.activeElement&&document.activeElement.closest('main input,main select');
 const refresh=()=>{if(typing()){late=true;return}late=false;render()};
 document.addEventListener('focusout',()=>setTimeout(()=>{if(late)refresh()},300));
 let busy=false,again=false;
-async function gen(){if(busy){again=true;return}busy=true;
-for(const r of [...D.recur]){let m=r.last?next(r.last):r.from;while(m<=today.slice(0,7)){const [y,n]=m.split('-'),d=m+'-'+String(Math.min(r.day,new Date(y,n,0).getDate())).padStart(2,'0');if(d>today)break;
+async function gen(){if(busy){again=true;return}
+if(!D.recur.some(r=>(r.last?next(r.last):r.from)<=today.slice(0,7)))return;busy=true;let list;
+try{list=(await db.collection('recur').get({source:'server'})).docs.map(d=>d.data())}catch(e){busy=false;return}
+for(const r of list){let m=r.last?next(r.last):r.from;while(m<=today.slice(0,7)){const [y,n]=m.split('-'),d=m+'-'+String(Math.min(r.day,new Date(y,n,0).getDate())).padStart(2,'0');if(d>today)break;
 if(!await put('incomes',{id:r.id+'_'+m,rid:r.id,title:r.title,amount:r.amount,who:r.who,type:r.type,starts:!!r.starts,date:d,month:m}))break;
 if(!await patch('recur',r.id,{last:m}))break;r.last=m;m=next(m)}}
 busy=false;if(again){again=false;gen()}}
 function listen(){
 const want=['incomes','expenses','bills','goals','moves','cats','recur','names'],got=new Set();
-const done=n=>{got.add(n);if(got.size===want.length){ready=true;say('')}if(ready)gen();refresh()};
+const done=n=>{got.add(n);if(got.size===want.length){ready=true;say(navigator.onLine===false?OFF:'')}if(ready)gen();refresh()};
 const fail=()=>say('Andmeid ei saa lugeda. Kontrolli Firestore’i reegleid ja e-posti aadresse.');
 want.slice(0,7).forEach(k=>db.collection(k).onSnapshot(q=>{D[k]=q.docs.map(d=>d.data());done(k)},fail));
 db.doc('meta/names').onSnapshot(d=>{if(d.exists)Object.assign(D,d.data());done('names')},fail)}
@@ -253,7 +257,7 @@ if(!window.firebase)return say('Firebase ei laadinud. Kontrolli internetti.');
 firebase.initializeApp(firebaseConfig);
 const form=$('login').querySelector('form');
 form.onsubmit=e=>{e.preventDefault();$('lerr').textContent='';firebase.auth().signInWithEmailAndPassword(form.email.value.trim(),form.pass.value).catch(()=>$('lerr').textContent='Sisselogimine ebaõnnestus. Kontrolli e-posti, parooli ja võtmeid.')};
-firebase.auth().onAuthStateChanged(u=>{$('login').hidden=!!u;if(!u){say('');return}if(db)return;me=u.email;db=firebase.firestore();listen()})}
+firebase.auth().onAuthStateChanged(u=>{$('login').hidden=!!u;if(!u){say('');return}if(db)return;me=u.email;db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});listen()})}
 render();start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script>
