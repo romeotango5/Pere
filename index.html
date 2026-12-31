@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Säästud"><meta name="theme-color" content="#059669">
+<title>Pere Säästud</title>
+<meta name="claude:search" content="Pere eelarve rakendus eesti keeles. Saab jälgida sissetulekuid, kulusid, arveid ja säästueesmärke ning vaadata tulp- ja sõõrdiagramme. Hele rohelise aktsendiga mobiilivaade alumise menüüga.">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#f8fafc;color:#1e293b;font:13px/1.35 Roboto,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit;min-width:0}button{cursor:pointer;border:0;background:none;padding:0}
+svg.lucide{width:18px;height:18px;flex:none}
+.ban[hidden]{display:none}.ban{justify-content:center;display:flex;gap:12px;align-items:center;text-align:center;background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;padding:10px 16px}
+.ban code{background:#fef3c7;padding:1px 4px;border-radius:4px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.logo,.tile{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,#10b981,#0d9488);color:#fff}
+.month{display:flex;align-items:center;justify-content:space-between;width:192px;height:37px;padding:0 10px;background:#f1f5f9;border-radius:12px;font-weight:500}
+main{max-width:640px;margin:auto;padding:24px 16px 96px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.card{background:#fff;border:1px solid #f1f5f9;border-radius:16px;box-shadow:0 1px 3px #0f172a12;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{padding:16px;gap:12px}.stat b{font-size:19px}.stat small{font-size:11px}
+.free{background:linear-gradient(135deg,#059669,#0f766e);color:#fff}
+.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0}small{display:block;color:#64748b;font-size:12px}.free small{color:#d1fae5}
+.ico{width:32px;height:32px;border-radius:11px;display:grid;place-items:center}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;background:#059669;color:#fff;font-weight:500;border-radius:12px;padding:0 16px;height:41px}
+.soft{flex:1;background:#ecfdf5;color:#047857}.gray{background:#f1f5f9;color:#475569}
+.inc{background:#f8fafc;border:1px solid #f1f5f9;border-radius:12px;padding:14px}
+.line+.line{border-top:1px solid #f1f5f9;padding-top:14px}
+.tile{width:41px;height:41px}
+.g{color:#047857}.o{color:#d97706}.mut{color:#94a3b8}
+label{display:grid;gap:6px;color:#475569;font-weight:500}
+input:not([type=checkbox]),select{width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;height:42px}
+input.big{height:54px;font-size:18px;font-weight:700}
+.cat{display:flex;align-items:center;gap:8px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;height:38px;font-weight:500}
+.cat.on{background:#ecfdf5;border-color:#10b981;color:#047857}
+.pill{border:1px solid #e2e8f0;background:#fff;border-radius:99px;padding:6px 15px;height:30px;font-weight:500}.pill.on{background:#1e293b;color:#fff}
+.bill{padding:18px;display:flex;align-items:center;gap:10px}.bill.paid{background:#f2fbf7;border-color:#bbf7d0}
+.bar{height:12px;border-radius:9px;background:#f1f5f9;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:3;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:12px 4px calc(10px + env(safe-area-inset-bottom,0px))}
+nav button{display:grid;justify-items:center;gap:4px;color:#64748b;font-size:10px;font-weight:500;min-width:56px}nav button.on{color:#059669}nav svg.lucide{width:21px;height:21px}
+#modal{position:fixed;inset:0;z-index:5;background:#0f172a66;display:grid;align-items:end}#modal[hidden]{display:none}
+#modal form{margin:0;border-radius:20px 20px 0 0;max-height:90vh;overflow:auto}
+#login[hidden]{display:none!important}
+nav button{min-width:0;flex:1}.tap{cursor:pointer;text-align:left}.stat.tap{display:grid}
+.date{position:relative;display:flex;align-items:center;height:42px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px}.date input:not([type=checkbox]){position:absolute;inset:0;opacity:0}.pick{display:flex;flex-wrap:wrap;gap:8px}.pick input:not([type=checkbox]){position:absolute;opacity:0;width:1px}.pick span{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#f1f5f9}.pick input:checked+span{outline:3px solid #059669}
+</style>
+</head>
+<body>
+<script>
+// ▼▼▼ ASENDA SEE PLOKK OMA FIREBASE'I OMAGA ▼▼▼
+const firebaseConfig = {
+  apiKey: "AIzaSyDHEvfis1Qb_Od7qVM3YBWODTnFxLkJ3I8",
+  authDomain: "peresaastud.firebaseapp.com",
+  projectId: "peresaastud",
+  storageBucket: "peresaastud.firebasestorage.app",
+  messagingSenderId: "665028305450",
+  appId: "1:665028305450:web:93aa659354b015ebf7d953"
+};
+// ▲▲▲ SIIA SAAKS ▲▲▲
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<div id="login" hidden style="position:fixed;inset:0;z-index:10;background:#f8fafc;display:grid;place-items:center;padding:16px">
+<form class="card" style="width:100%;max-width:360px"><h1>Pere Säästud</h1><label>E-post<input name="email" type="email" required></label><label>Parool<input name="pass" type="password" required></label><button class="btn">Logi sisse</button><small id="lerr" style="color:#be123c"></small></form></div>
+<div class="ban" id="ban" role="status">Laen andmeid…</div>
+<header><div class="logo"><i data-lucide="piggy-bank"></i></div><button id="today" data-info="T" style="font-size:10px;line-height:1.3;color:#64748b"></button><div class="month" style="width:168px"><button data-m="-1" aria-label="Eelmine kuu"><i data-lucide="chevron-left"></i></button><span id="mon"></span><button data-m="1" aria-label="Järgmine kuu"><i data-lucide="chevron-right"></i></button></div></header>
+<main id="main"></main><nav id="nav"></nav><div id="modal" hidden></div>
+<script>
+const $=id=>document.getElementById(id),today=new Date().toLocaleDateString('sv-SE');
+let CATS={Toidukorv:['shopping-cart','#10b981','#ecfdf5','#047857'],Kütus:['fuel','#f59e0b','#fffbeb','#b45309'],Lapsed:['baby','#ec4899','#fdf2f8','#be185d'],Kodukulud:['home','#6366f1','#eef2ff','#4338ca'],Muu:['ellipsis','#64748b','#f1f5f9','#475569']};
+const E=(id,title,amount,cat,by)=>({id,title,amount,cat,by,date:today});
+const B=(id,title,amount,cat,day,paid)=>({id,title,amount,cat,day,rec:true,paid:paid?['2026-12']:[]});
+let pinned=false,draft={};let D={cats:[],recur:[],n1:'Partner 1',n2:'Partner 2',incomes:[],expenses:[],bills:[],goals:[],moves:[]},db=null,ready=false,me='';
+let month=today.slice(0,7),tab='o',filter='all',sel=null,q='',qc='',cat='Toidukorv',ask='';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const sum=(a,k='amount')=>a.reduce((s,x)=>s+x[k],0);
+const num=s=>parseFloat(String(s).replace(',','.'))||0;
+const ic=(n,c='')=>`<i data-lucide="${n}" ${c&&`style="color:${c}"`}></i>`;
+const say=t=>{$('ban').textContent=t;$('ban').hidden=!t};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function write(fn){if(!ready){say('Andmed pole veel laetud, proovi hetke pärast uuesti.');return false}
+try{await fn();say('');return true}catch(e){say('Salvestamine ebaõnnestus. Kontrolli internetti ja Firestore’i reegleid.');return false}}
+const put=(k,o)=>write(()=>db.doc(k+'/'+o.id).set(o));
+const patch=(k,id,o)=>write(()=>db.doc(k+'/'+id).update(o));
+const saved=g=>Math.max(0,sum(D.moves.filter(m=>m.goal===g.id)));
+const mname=()=>['Jaanuar','Veebruar','Märts','Aprill','Mai','Juuni','Juuli','August','September','Oktoober','November','Detsember'][+month.slice(5)-1]+' '+month.slice(0,4);
+const inc=(m=month)=>D.incomes.filter(x=>pm(x)===m),exp=(m=month)=>D.expenses.filter(x=>em(x)===m).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
+const mv=(m=month)=>D.moves.filter(x=>!x.carry&&period(day(ts(x.id)),ts(x.id))===m);
+const free=m=>sum(inc(m))-sum(bills(m))-sum(exp(m))-sum(mv(m));
+const MN=['Jaanuar','Veebruar','Märts','Aprill','Mai','Juuni','Juuli','August','September','Oktoober','November','Detsember'];
+const label=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const next=m=>{const [y,n]=m.split('-').map(Number);return n===12?(y+1)+'-01':y+'-'+String(n+1).padStart(2,'0')};
+const BASE={...CATS},PAL=['#ef4444','#0ea5e9','#9333ea','#92400e','#1e3a8a','#facc15','#111827','#84cc16','#fda4af','#7f1d1d','#67e8f9'],TY={salary:'Põhipalk',extra:'Lisatöö',benefit:'Toetus',other:'Muu tulu'};
+const dm=d=>d?d.split('-').reverse().join('.'):'';
+const prev=m=>{const [y,n]=m.split('-').map(Number);return n===1?(y-1)+'-12':y+'-'+String(n-1).padStart(2,'0')};
+const ts=id=>parseInt(String(id).slice(0,-5),36)||0,day=t=>new Date(t).toLocaleDateString('sv-SE');
+const target=d=>+d.slice(8)>=15?next(d.slice(0,7)):d.slice(0,7);
+function period(d,t){const M={};D.incomes.filter(x=>x.starts&&x.date).forEach(x=>M[target(x.date)]=[x.date,ts(x.id)]);
+const after=k=>d>k[0]||(d===k[0]&&t>=k[1]),m=d.slice(0,7),n=next(m);if(M[n]&&after(M[n]))return n;if(M[m]&&!after(M[m]))return prev(m);return m}
+const pm=x=>x.over||(x.date?(x.starts?target(x.date):period(x.date,ts(x.id))):x.month);
+const em=x=>{if(x.over)return x.over;const t=ts(x.id),p=period(x.date,t);if(x.by!=='n2')return p;
+const s=D.incomes.filter(i=>i.who==='n2'&&ty(i)==='salary'&&i.date&&pm(i)===p).sort((a,b)=>a.date.localeCompare(b.date))[0];
+return (s?x.date<s.date||(x.date===s.date&&t<ts(s.id)):x.date<p+'-15')?prev(p):p};
+const ty=x=>x.type||(/palk/i.test(x.title)?'salary':'other');
+const dt=(n,v)=>`<span class="date"><b>${dm(v)}</b><input type="date" name="${n}" value="${v}" required></span>`;
+const inIn=['jaanuaris','veebruaris','märtsis','aprillis','mais','juunis','juulis','augustis','septembris','oktoobris','novembris','detsembris'];
+const who=k=>({n1:D.n1,n2:D.n2,both:'Koos'}[k]||'Määramata');
+const line=(a,b,sub='')=>`<div class="row between line"><div class="grow"><b style="font-weight:500">${esc(a)}</b><small>${esc(sub)}</small></div><b style="white-space:nowrap">${b}</b></div>`;
+function info(k){const I=sum(inc()),A=sum(bills()),K=sum(exp());let t,h='';
+if(k==='I'){t='Kogu sissetulek: '+eur(I);for(const p of ['n1','n2']){const a=inc().filter(x=>x.who===p);h+=`<h2>${esc(D[p])}: <span class="g">${eur(sum(a))}</span></h2>`+a.map(x=>line(x.title,eur(x.amount),dm(x.date))).join('')}}
+if(k==='A'){t='Arved kokku: '+eur(A);for(const p of ['n1','n2','both','']){const a=bills().filter(b=>(b.by||'')===p);if(a.length)h+=line(who(p),eur(sum(a.filter(paid))),'makstud • maksmata '+eur(sum(a.filter(b=>!paid(b)))))}
+h+='<h2>Kõik arved</h2>'+bills().map(b=>line(b.title,eur(b.amount),who(b.by)+' • '+(paid(b)?'makstud':'maksmata'))).join('')}
+if(k==='K'){t='Muud kulud: '+eur(K);for(const p of ['n1','n2'])h+=line(D[p],eur(sum(exp().filter(x=>x.by===p))));h+='<h2>Kõik kulud</h2>'+exp().map(x=>line(x.title||x.cat,eur(x.amount),x.cat+' • '+dm(x.date)+' • '+who(x.by))).join('')}
+if(k==='F'){t='Vaba jääk: '+eur(I-A-K);h=line('Sissetulek',eur(I))+line('Arved','-'+eur(A))+line('Muud kulud','-'+eur(K))+line('Säästudesse',eur(-sum(mv())));t='Vaba jääk: '+eur(free(month))}
+if(k==='T'){const a=D.expenses.filter(x=>x.date===today);t='Täna kulutatud: '+eur(sum(a));for(const p of ['n1','n2'])h+=line(D[p],eur(sum(a.filter(x=>x.by===p))));h+=a.map(x=>line(x.title||x.cat,eur(x.amount),who(x.by))).join('')}
+$('modal').innerHTML=`<form class="card"><h2>${t}</h2>${h}<button type="button" class="btn gray" data-close>Sulge</button></form>`;$('modal').hidden=false}
+const bills=(m=month)=>D.bills.filter(b=>b.rec||b.month===m).sort((a,b)=>a.day-b.day);
+const paid=b=>b.paid.includes(month);
+const del=(k,id)=>`<button class="mut" data-del="${k}:${id}" aria-label="Kustuta">${ask===k+':'+id?'<b style="color:#be123c">Kindel?</b>':ic('trash-2')}</button>`;
+const add=(t,label)=>`<button class="btn" data-open="${t}">${ic('plus')}${label}</button>`;
+function expRow(x,full){const c=CATS[x.cat]||BASE.Muu;return `<div class="row line"><div class="tile" style="background:${c[2]};color:${c[3]}">${ic(c[0])}</div><div class="grow"><b style="font-weight:500;font-size:14px">${esc(x.title||x.cat)}</b><small>${full?esc(x.cat)+' • ':''}${dm(x.date)} • ${esc(D[x.by])}</small>${x.date.slice(0,7)!==month?`<small style="color:#2563eb">ostetud ${inIn[+x.date.slice(5,7)-1]}</small>`:''}</div><b style="white-space:nowrap">-${eur(x.amount)}</b>${full?del('expenses',x.id):''}</div>`}
+function chart(v){const max=Math.max(1500,Math.ceil(Math.max(...v)/1500)*1500),names=['Sissetulek','Arved','Kulud','Vaba jääk'],col=['#10b981','#6366f1','#f59e0b','#0ea5e9'];
+let s='';for(let i=0;i<5;i++){const y=210-i*50;s+=`<path d="M45 ${y}H275" stroke="#e2e8f0" stroke-dasharray="3"/><text x="36" y="${y+4}" text-anchor="end">${max*i/4}</text>`}
+v.forEach((n,i)=>{const x=50+i*57,h=Math.max(0,n/max*200);s+=`<g data-bar="${i}">${sel===i?`<rect x="${x-1}" y="10" width="57" height="200" fill="#ccc"/>`:''}<rect x="${x}" y="10" width="55" height="200" fill="transparent"/><rect x="${x+5}" y="${210-h}" width="45" height="${h}" rx="${Math.min(8,h/2)}" fill="${col[i]}"/><text x="${x+27}" y="228" text-anchor="middle">${names[i]}</text></g>`});
+if(sel!==null)s+=`<rect x="45" y="80" width="150" height="78" fill="#fff" stroke="#ccc"/><text x="56" y="107" style="font-size:16px;fill:#1e293b">${names[sel]}</text><text x="56" y="136" style="font-size:15px;fill:#000">summa : ${eur(v[sel])}</text>`;
+return `<svg viewBox="0 0 280 235" width="100%" style="font-size:11px;fill:#64748b">${s}</svg>`}
+function donut(){const t=sum(exp());let at=0,s='',l='';for(const k of new Set(exp().map(x=>x.cat))){const c=CATS[k]||BASE.Muu,n=sum(exp().filter(x=>x.cat===k));if(!n)continue;const p=n/t*100;s+=`<circle r="68" cx="90" cy="90" fill="none" stroke="${c[1]}" stroke-width="30" pathLength="100" stroke-dasharray="${Math.max(0,p-1)} 100" stroke-dashoffset="${-at}"/>`;at+=p;l+=`<div class="row between"><span><b style="color:${c[1]};font-size:18px">●</b>&nbsp; ${esc(k)}</span><b>${eur(n)}</b></div>`}
+return t?`<svg viewBox="0 0 180 180" width="180" style="justify-self:center">${s}</svg><div>${l}</div>`:'<small>Selles kuus kulusid pole.</small>'}
+function list(){const a=exp().filter(x=>(!qc||x.cat===qc)&&(x.title+x.cat).toLowerCase().includes(q.toLowerCase()));return a.map(x=>expRow(x,1)).join('')||'<small>Kulusid ei leitud.</small>'}
+const V={
+o(){const I=sum(inc()),A=sum(bills()),K=sum(exp()),S=sum(mv()),F=free(month),U=sum(bills().filter(b=>!paid(b)));
+const st=(t,n,sub,i,c,bg,cls='')=>`<button class="card stat tap ${cls}" data-info="${{'Kogu sissetulek':'I','Arved kokku':'A','Muud kulud':'K','Vaba jääk':'F'}[t]}"><div class="row between"><small>${t}</small><div class="ico" style="background:${bg};color:${c}">${ic(i)}</div></div><b>${eur(n)}</b><small ${sub.startsWith('Maksmata:')?'style="color:#d97706;font-weight:500"':''}>${sub}</small></button>`;
+return `<div class="grid">${st('Kogu sissetulek',I,['n1','n2'].map(p=>esc(D[p])+': '+eur(sum(inc().filter(x=>x.who===p)))).join('<br>'),'trending-up','#059669','#ecfdf5')}${st('Arved kokku',A,'Maksmata: '+eur(U),'receipt','#4f46e5','#eef2ff')}${st('Muud kulud',K,exp().length+' tehingut','trending-down','#d97706','#fffbeb')}${st('Vaba jääk',F,'Säästetud: '+eur(D.goals.reduce((t,g)=>t+saved(g),0)),'wallet','#fff','#ffffff33','free')}</div>
+${(()=>{const p=prev(month),had=inc(p).length,left=had?free(p)-sum(D.moves.filter(m=>m.carry===month)):0,row=(t,n,o)=>line(t,eur(n),had?'eelmine kuu '+eur(o):'');return `<div class="card"><h2>Kuu kokkuvõte</h2>${row('Teenisime',I,sum(inc(p)))}${row('Kulutasime',A+K,sum(bills(p))+sum(exp(p)))}${row('Säästsime',S,sum(mv(p)))}${had?line('Eelmisest kuust jäi üle',eur(left),'ei ole vaba jäägi sees'):''}</div>`})()}<div class="card"><h2>Kuu rahavoog</h2>${chart([I,A,K,F])}</div><div class="card"><h2>Kulud kategooriate kaupa</h2>${donut()}</div>
+<div class="card"><div class="row between"><h2>Viimased ostud ja kulud</h2><button class="g" data-tab="e"><b>Vaata kõiki →</b></button></div>${exp().slice(0,3).map(x=>expRow(x)).join('')}</div>`},
+t(){return `<div><h1>Sissetulekud</h1><small>${mname()} kokku: <b class="g">${eur(sum(inc()))}</b></small></div><div class="grid">${['n1','n2'].map(p=>`<div class="card stat"><small>${esc(D[p])}</small><b>${eur(sum(inc().filter(x=>x.who===p)))}</b></div>`).join('')}</div>${add('incomes','Lisa tulu')}
+<div class="card">${Object.keys(TY).map(k=>line(TY[k],eur(sum(inc().filter(x=>ty(x)===k))))).join('')}</div><div class="card">${inc().map(x=>`<div class="row line"><div class="grow"><b>${esc(x.title)}</b><small>${esc(D[x.who])} • ${TY[ty(x)]}${x.date?' • laekus '+dm(x.date):''}</small></div><b class="g">${eur(x.amount)}</b><button class="mut" data-open="incomes:${x.id}" aria-label="Muuda">${ic('pen-line')}</button>${del('incomes',x.id)}</div>`).join('')||'<small>Selles kuus tulusid pole.</small>'}</div>${D.recur.length?`<h2>Korduvad tulud</h2><div class="card">${D.recur.map(r=>`<div class="row line"><div class="grow"><b>${esc(r.title)}</b><small>${esc(D[r.who])} • iga kuu ${r.day}. kuupäeval</small></div><b class="g">${eur(r.amount)}</b><button class="mut" data-open="recur:${r.id}" aria-label="Muuda">${ic('pen-line')}</button>${del('recur',r.id)}</div>`).join('')}</div>`:''}`},
+e(){return `<button class="btn" data-open="expenses">${ic('credit-card')}Lisa uus kulu ${ic('plus')}</button>
+<div class="card"><h2>Kuu kulud (${eur(sum(exp()))})</h2><div class="row"><input id="q" placeholder="🔍 Otsi..." aria-label="Otsi" value="${esc(q)}"><select id="qc" aria-label="Kategooria" style="width:110px"><option value="">Kõik</option>${Object.keys(CATS).map(k=>`<option ${k===qc?'selected':''}>${esc(k)}</option>`).join('')}</select></div><div id="list" style="display:grid;gap:14px">${list()}</div></div>`},
+b(){const all=bills(),a=filter==='all'?all:all.filter(x=>x.by===filter),U=a.filter(x=>!paid(x)),P=a.filter(paid);
+const col=k=>({n1:'#2563eb',n2:'#db2777',both:'#7c3aed'}[k]||'#64748b');
+const row=x=>`<div class="card bill ${paid(x)?'paid':''}" style="padding:14px;border-left:5px solid ${col(x.by)}"><button data-pay="${x.id}" aria-label="${paid(x)?'Märgi maksmata':'Märgi makstuks'}">${paid(x)?ic('circle-check','#059669'):ic('circle','#94a3b8')}</button><button class="grow" style="text-align:left" data-open="bills:${x.id}"><b style="font-size:15px">${esc(x.title)}</b><small><b style="color:${col(x.by)}">${esc(who(x.by))}</b> • ${x.day}. kuupäev</small></button><b style="font-size:15px;white-space:nowrap">${eur(x.amount)}</b></div>`;
+const box=l=>`<div style="display:grid;gap:10px">${l.map(row).join('')}</div>`,tabs=[['all','Kõik'],['n1',D.n1],['n2',D.n2]];if(all.some(x=>x.by==='both'))tabs.push(['both','Koos']);
+return `<div><h1>Arved</h1><small>Maksta: <b class="o">${eur(sum(U))}</b> • Makstud: <b class="g">${eur(sum(P))}</b></small></div><div class="row" style="flex-wrap:wrap;gap:8px">${tabs.map(([k,t])=>`<button class="pill ${filter===k?'on':''}" data-filter="${k}">${esc(t)}</button>`).join('')}</div>${add('bills','Lisa arve')}
+${U.length?box(U):`<small>${a.length?'Kõik on makstud.':'Arveid pole.'}</small>`}${P.length?'<h2>Makstud</h2>'+box(P):''}<small>Muutmiseks või kustutamiseks vajuta arve nimel.</small>`},
+g(){return `<div><h1>Pere säästueesmärgid</h1><small>Kokku kogutud: <b class="g">${eur(D.goals.reduce((t,g)=>t+saved(g),0))}</b></small></div>${add('goals','Uus eesmärk')}${D.goals.map((g,i)=>{const pc=Math.min(100,Math.round(saved(g)/g.amount*100)),c=i%2?'#0ea5e9':'#10b981',[y,m]=(g.due||month).split('-'),[cy,cm]=month.split('-'),n=Math.max(1,(y-cy)*12+(m-cm));
+return `<div class="card"><div class="row" style="align-items:start"><div class="tile" style="background:${c};width:45px;height:45px">${ic(i%2?'plane':'shield-check')}</div><div class="grow"><h2>${esc(g.title)}</h2><small>${g.due?'Tähtaeg: '+dm(g.due):'Tähtajata'}</small></div>${del('goals',g.id)}</div><div class="row between"><b>${eur(saved(g))}</b><span style="color:#64748b">${pc}% / ${eur(g.amount)}</span></div><div class="bar"><i style="width:${pc}%;background:${c}"></i></div>${g.due?`<small>Tähtajaks vaja kõrvale panna u <b style="color:#1e293b">${eur(Math.max(0,g.amount-saved(g))/n)} / kuus</b></small>`:''}<div class="row"><button class="btn soft" data-open="plus:${g.id}">${ic('arrow-up-right')}Lisa säästudele</button><button class="btn gray" data-open="minus:${g.id}">${ic('arrow-down-right')}Võta välja</button></div></div>`}).join('')}`},
+s(){return `<form class="card" data-f="names"><h2 class="row">${ic('users','#0284c7')}Partnerite nimed</h2><label>Partner 1 nimi<input name="n1" value="${esc(D.n1)}" required></label><label>Partner 2 nimi<input name="n2" value="${esc(D.n2)}" required></label><button class="btn">Salvesta</button></form>
+<div class="card"><h2>Minu kategooriad</h2>${D.cats.map(c=>`<div class="row between">${ic(c.icon,(CATS[c.title]||[])[1]||c.color)}<span class="grow">${esc(c.title)}</span>${del('cats',c.id)}</div>`).join('')||'<small>Lisa kulu aknas nupuga „Uus“.</small>'}</div>
+<div class="card"><h2 class="row">${ic('shield-check','#047857')}Konto ja turvalisus</h2><div style="color:#64748b">Sisse logitud kui: <b style="color:#1e293b">${esc(me)}</b></div><small>Muudatused sünkroonitakse reaalajas teie mõlema seadmes.</small><button class="btn" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3" data-out>${ic('log-out')}Logi välja</button></div>`}};
+let shown='';
+function render(){const same=shown===tab,kept=same?[...document.querySelectorAll('main form[data-f] [name]')].filter(e=>e.tagName==='SELECT'?!e.options[e.selectedIndex].defaultSelected:e.type!=='checkbox'&&e.value!==e.defaultValue).map(e=>[e.name,e.value]):[];
+CATS={...BASE};[...D.cats].sort((a,b)=>String(a.id).localeCompare(String(b.id))).forEach(c=>{const used=Object.values(CATS).map(v=>v[1]),col=used.includes(c.color)?PAL.find(p=>!used.includes(p))||c.color:c.color;CATS[c.title]=[c.icon,col,col+'1a',col]});
+if(!pinned)month=period(today,Date.now());
+$('today').innerHTML=`Täna kulutatud<br><b style="font-size:13px;color:#1e293b">${eur(sum(D.expenses.filter(x=>x.date===today)))}</b>`;
+shown=tab;$('mon').textContent=mname();$('main').innerHTML=V[tab]();
+const start=D.incomes.filter(x=>x.starts&&x.date&&target(x.date)===month).map(x=>x.date).sort()[0];
+if(start)$('mon').innerHTML=`<span style="text-align:center;line-height:1.2">${mname()}<small style="font-size:10px">alates ${dm(start)}</small></span>`;
+if('ote'.includes(tab)){const here=x=>x.date&&x.date.slice(0,7)===month;
+const moved=[...D.incomes.filter(here).map(x=>[x,pm(x),'+']),...D.expenses.filter(here).map(x=>[x,em(x),'-'])].filter(a=>a[1]!==month);
+if(moved.length)$('main').insertAdjacentHTML('afterbegin',`<div class="card" style="background:#eff6ff;border-color:#bfdbfe"><h2 style="color:#1d4ed8">Tehtud ${inIn[+month.slice(5)-1]}, arvestatud teise kuusse</h2>${moved.map(([x,m,z])=>line(x.title||x.cat,z+eur(x.amount),dm(x.date)+' • '+who(x.who||x.by)+' • arvestatud: '+label(m))).join('')}${[...new Set(moved.map(a=>a[1]))].map(m=>`<button class="btn" style="background:#2563eb" data-go="${m}">Ava ${label(m)}</button>`).join('')}</div>`)}
+kept.forEach(([n,v])=>{const e=document.querySelector(`main form [name="${n}"]`);if(e)e.value=v});
+$('nav').innerHTML=[['o','layout-dashboard','Ülevaade'],['t','trending-up','Tulud'],['e','credit-card','Kulud'],['b','receipt','Arved'],['g','piggy-bank','Säästud'],['s','settings','Pere']].map(([k,i,t])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${ic(i)}${t}</button>`).join('');
+window.lucide&&lucide.createIcons()}
+function open(spec){const [k,id]=spec.split(':'),x=(D[k]||[]).find(b=>b.id==id)||{},d=x.date||today;
+if(k==='bills'&&!id&&filter!=='all')x.by=filter;
+const f=(l,n,v='',a='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${a}></label>`,money=f('Summa (€)','amount',x.amount||'','inputmode="decimal" required');
+const sel=(n,o,v)=>`<select name="${n}">${o.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+const body={recur:['Muuda korduvat tulu',f('Kirjeldus','title',x.title,'required')+money+f('Kuupäev igas kuus','day',x.day,'type="number" min="1" max="31" required')+`<label>Kes${sel('who',[['n1',D.n1],['n2',D.n2]],x.who)}</label><label>Liik${sel('type',Object.entries(TY),x.type)}</label><small>Muudatus kehtib järgmistest kordadest.</small>`],expenses:['Lisa uus kulu',`<label>Summa (€)<input class="big" name="amount" inputmode="decimal" placeholder="nt 45.50" required></label><div class="grid">${Object.keys(CATS).map(c=>`<button type="button" class="cat ${c===cat?'on':''}" data-cat="${esc(c)}">${ic(CATS[c][0])}${esc(c)}</button>`).join('')}<button type="button" class="cat" data-open="cats">${ic('plus')}Uus</button></div><div class="grid"><label>Kes maksis?<select name="by"><option value="n1">${esc(D.n1)}</option><option value="n2">${esc(D.n2)}</option></select></label><label>Kuupäev${dt('date',today)}</label></div><label>Kirjeldus (valikuline)<input name="title"></label><label>Arvesta kuusse<select name="over"><option value="">Automaatne</option>${[prev(month),month,next(month)].map(m=>`<option value="${m}">${label(m)}</option>`).join('')}</select></label>`],
+incomes:[id?'Muuda tulu':'Lisa tulu',`<label>Kes<select name="who"><option value="n1">${esc(D.n1)}</option><option value="n2" ${x.who==='n2'?'selected':''}>${esc(D.n2)}</option></select></label>`+f('Kirjeldus','title',x.title||'Palk','required')+money+`<label>Liik<select name="type">${Object.entries(TY).map(([k,t])=>`<option value="${k}" ${(id?ty(x):'salary')===k?'selected':''}>${t}</option>`).join('')}</select></label><label>Laekumise kuupäev${dt('date',d)}</label>${x.rid?'':'<label class="row"><input type="checkbox" name="rec">Kordub iga kuu samal kuupäeval</label>'}<label class="row"><input type="checkbox" name="starts" ${(id?x.starts:true)?'checked':''}>Alustab uut kuud (sinu põhipalk)</label><label>Arvesta kuusse<select name="over"><option value="">Automaatne</option>${[prev(month),month,next(month)].map(m=>`<option value="${m}" ${x.over===m?'selected':''}>${label(m)}</option>`).join('')}</select></label>`],
+bills:[id?'Muuda arvet':'Lisa uus arve',f('Arve nimi','title',x.title||'','required')+money+`<label>Kes maksab?<select name="by">${[['','Määramata'],['n1',D.n1],['n2',D.n2],['both','Koos']].map(([v,t])=>`<option value="${v}" ${x.by===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`+f('Kategooria','cat',x.cat||'')+f('Kuupäev (1–31)','day',x.day||10,'type="number" min="1" max="31" required')+`<label class="row"><input type="checkbox" name="rec" ${x.rec===false?'':'checked'}>Kordub iga kuu</label>`],
+goals:['Uus eesmärk',f('Eesmärk','title','','required')+money+f('Tähtaeg','due','','type="month"')],plus:['Lisa säästudele',money+'<label class="row"><input type="checkbox" name="carry">Eelmise kuu ülejäägist</label>'],cats:['Uus kategooria',f('Nimi','title','','required maxlength="20"')+`<div class="pick">${['gift','car','heart-pulse','shirt','utensils','coffee','dumbbell','paw-print','plane','gamepad-2','pill','graduation-cap','wrench','smartphone','sofa','ticket'].map((n,i)=>`<label><input type="radio" name="icon" value="${n}" ${i?'':'checked'}><span>${ic(n)}</span></label>`).join('')}</div><div class="pick">${(l=>l.length?l:PAL)(PAL.filter(p=>!Object.values(CATS).some(v=>v[1]===p))).map((c,i)=>`<label><input type="radio" name="color" value="${c}" ${i?'':'checked'}><span style="background:${c}"></span></label>`).join('')}</div>`],minus:['Võta välja',money]}[k];
+$('modal').innerHTML=`<form class="card" data-f="${spec}"><h2>${body[0]}</h2>${body[1]}<button class="btn">Salvesta</button>${k==='bills'&&id?`<button type="button" class="btn" style="background:#fff1f2;color:#be123c" data-delbill="${id}">Kustuta arve</button>`:''}<button type="button" class="btn gray" data-close>Loobu</button></form>`;$('modal').hidden=false;window.lucide&&lucide.createIcons()}
+document.addEventListener('change',ev=>{const t=ev.target,f=t.form;if(t.type==='date')t.previousElementSibling.textContent=dm(t.value);
+if(f&&String(f.dataset.f).startsWith('incomes')&&(t.name==='who'||t.name==='type'))f.starts.checked=f.who.value==='n1'&&f.type.value==='salary'});
+document.addEventListener('click',ev=>{
+const b=ev.target.closest('[data-bar]');if(b){sel=+b.dataset.bar;return render()}
+const t=ev.target.closest('button');if(!t)return;const s=t.dataset;
+if(s.cat){cat=s.cat;document.querySelectorAll('[data-cat]').forEach(e=>e.classList.toggle('on',e===t));return}
+if(s.delbill){if(!s.ok){t.dataset.ok=1;t.textContent='Vajuta uuesti, et kustutada';return}write(()=>db.doc('bills/'+s.delbill).delete());$('modal').hidden=true;return}
+if('close' in s){$('modal').hidden=true;return}
+if(s.open){if(s.open==='cats')draft=Object.fromEntries(new FormData(t.form));return open(s.open)}
+if(s.info)return info(s.info);
+if('out' in s){firebase.auth().signOut().then(()=>location.reload());return}
+if(false){t.querySelector('span').textContent='Demos ei saa välja logida';return}
+if(s.go){pinned=true;month=s.go;sel=null;scrollTo(0,0)}
+else if(s.tab){tab=s.tab;ask='';sel=null;scrollTo(0,0)}
+else if(s.m){const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+ +s.m,1);pinned=true;month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');sel=null}
+else if(s.filter)filter=s.filter;
+else if(s.pay){const x=D.bills.find(x=>x.id==s.pay);patch('bills',x.id,{paid:paid(x)?x.paid.filter(m=>m!==month):[...x.paid,month]})}
+else if(s.del){if(ask===s.del){const [k,id]=s.del.split(':');write(()=>db.doc(k+'/'+id).delete());ask=''}else ask=s.del}
+else return;
+render()});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id!=='q'&&t.id!=='qc')return;t.id==='q'?q=t.value:qc=t.value;$('list').innerHTML=list();window.lucide&&lucide.createIcons()});
+document.addEventListener('submit',async ev=>{ev.preventDefault();
+if(!ev.target.dataset.f)return;
+const form=ev.target,[k,id]=form.dataset.f.split(':'),v=Object.fromEntries(new FormData(form));let ok;
+if(k==='cats'){v.title=v.title.trim();if(!v.title||CATS[v.title])return say('Selline kategooria on juba olemas.');if(!await put('cats',{id:uid(),...v}))return;cat=v.title;CATS[cat]=[v.icon,v.color,v.color+'1a',v.color];open('expenses');for(const n of ['amount','title','by'])if(draft[n])$('modal').querySelector(`[name=${n}]`).value=draft[n];return}
+if(k==='names')ok=await write(()=>db.doc('meta/names').set(v));
+else{v.amount=num(v.amount);if(v.amount<=0)return;
+if(k==='plus'||k==='minus'){const g=D.goals.find(g=>g.id===id),a=k==='plus'?v.amount:-Math.min(v.amount,saved(g));ok=await put('moves',{id:uid(),goal:id,amount:a,...(v.carry&&{carry:month})})}
+else{if(k==='incomes')v.starts=!!v.starts;if(k==='bills'){v.day=+v.day;v.rec=!!v.rec}
+const rec=k==='incomes'&&!!v.rec;if(k==='incomes')delete v.rec;if(k==='recur')v.day=+v.day;
+if(rec){ok=id?await patch(k,id,v):true;if(ok)ok=await put('recur',{id:uid(),title:v.title,amount:v.amount,who:v.who,type:v.type,starts:v.starts,day:+v.date.slice(8),from:v.date.slice(0,7),last:id?v.date.slice(0,7):''});
+if(ok&&v.date>today){say('Lisandub automaatselt '+dm(v.date));setTimeout(()=>say(''),5000)}}
+else if(id)ok=await patch(k,id,v);
+else ok=await put(k,{id:uid(),month,...(k==='expenses'&&{cat}),...(k==='bills'&&{paid:[]}),...v})}}
+if(!ok)return;$('modal').hidden=true;shown='';render();
+if(k==='incomes'&&v.starts){pinned=false;render()}});
+let late=false;const typing=()=>document.activeElement&&document.activeElement.closest('main input,main select');
+const refresh=()=>{if(typing()){late=true;return}late=false;render()};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(late)refresh()},300));
+let busy=false,again=false;
+async function gen(){if(busy){again=true;return}busy=true;
+for(const r of [...D.recur]){let m=r.last?next(r.last):r.from;while(m<=today.slice(0,7)){const [y,n]=m.split('-'),d=m+'-'+String(Math.min(r.day,new Date(y,n,0).getDate())).padStart(2,'0');if(d>today)break;
+if(!await put('incomes',{id:r.id+'_'+m,rid:r.id,title:r.title,amount:r.amount,who:r.who,type:r.type,starts:!!r.starts,date:d,month:m}))break;
+if(!await patch('recur',r.id,{last:m}))break;r.last=m;m=next(m)}}
+busy=false;if(again){again=false;gen()}}
+function listen(){
+const want=['incomes','expenses','bills','goals','moves','cats','recur','names'],got=new Set();
+const done=n=>{got.add(n);if(got.size===want.length){ready=true;say('')}if(ready)gen();refresh()};
+const fail=()=>say('Andmeid ei saa lugeda. Kontrolli Firestore’i reegleid ja e-posti aadresse.');
+want.slice(0,7).forEach(k=>db.collection(k).onSnapshot(q=>{D[k]=q.docs.map(d=>d.data());done(k)},fail));
+db.doc('meta/names').onSnapshot(d=>{if(d.exists)Object.assign(D,d.data());done('names')},fail)}
+function start(){
+if(firebaseConfig.apiKey==='...')return say('Lisa faili algusesse oma firebaseConfig.');
+if(!window.firebase)return say('Firebase ei laadinud. Kontrolli internetti.');
+firebase.initializeApp(firebaseConfig);
+const form=$('login').querySelector('form');
+form.onsubmit=e=>{e.preventDefault();$('lerr').textContent='';firebase.auth().signInWithEmailAndPassword(form.email.value.trim(),form.pass.value).catch(()=>$('lerr').textContent='Sisselogimine ebaõnnestus. Kontrolli e-posti, parooli ja võtmeid.')};
+firebase.auth().onAuthStateChanged(u=>{$('login').hidden=!!u;if(!u){say('');return}if(db)return;me=u.email;db=firebase.firestore();listen()})}
+render();start();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
