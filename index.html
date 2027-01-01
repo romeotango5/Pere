@@ -114,12 +114,40 @@ const dt=(n,v)=>`<span class="date"><b>${dm(v)}</b><input type="date" name="${n}
 const inIn=['jaanuaris','veebruaris','märtsis','aprillis','mais','juunis','juulis','augustis','septembris','oktoobris','novembris','detsembris'];
 const who=k=>({n1:D.n1,n2:D.n2,both:'Koos'}[k]||'Määramata');
 const line=(a,b,sub='')=>`<div class="row between line"><div class="grow"><b style="font-weight:500">${esc(a)}</b><small>${esc(sub)}</small></div><b style="white-space:nowrap">${b}</b></div>`;
+const startOf=m=>D.incomes.filter(x=>x.starts&&x.date&&target(x.date)===m).map(x=>x.date).sort()[0]||m+'-01';
+const addD=(d,n)=>{const t=new Date(d+'T12:00');t.setDate(t.getDate()+n);return t.toLocaleDateString('sv-SE')};
+function analysis(){
+const E=exp(),p=prev(month),P=exp(p),now=month===period(today,Date.now()),B=sum(bills()),I=sum(inc());
+if(!E.length)return '<small>Selles kuus pole veel oste, mida analüüsida. Vaata noolega eelmist kuud.</small>';
+const dates=E.map(x=>x.date),lo=[startOf(month),...dates].sort()[0],hi=[now?today:addD(startOf(next(month)),-1),...dates].sort().pop();
+const days=[];for(let d=lo;d<=hi&&days.length<62;d=addD(d,1))days.push({d,v:sum(E.filter(x=>x.date===d))});
+const N=days.length,K=sum(E),delta=(a,b)=>Math.abs(a-b)<0.005?'sama':`<span style="color:${a>b?'#dc2626':'#047857'}">${a>b?'+':'−'}${eur(Math.abs(a-b))}</span>`;
+let h='<h2>Võrreldes eelmise kuuga</h2>';
+if(P.length){const same=sum(P.filter(x=>x.date<addD(startOf(p),N)));
+h+=line('Ostud',delta(K,sum(P)),eur(K)+' / eelmine kuu kokku '+eur(sum(P)))+line('Sama arvu päevadega',delta(K,same),N+' päeva: '+eur(K)+' / '+eur(same))+line('Arved',delta(B,sum(bills(p))),eur(B)+' / '+eur(sum(bills(p))));
+const by=(a,c)=>sum(a.filter(x=>x.cat===c));[...new Set([...E,...P].map(x=>x.cat))].map(c=>[c,by(E,c),by(P,c)]).filter(a=>a[1]!==a[2]).sort((a,b)=>Math.abs(b[1]-b[2])-Math.abs(a[1]-a[2])).slice(0,4).forEach(([c,a,b])=>h+=line(c,delta(a,b),eur(a)+' / '+eur(b)))}
+else h+='<small>Eelmise kuu oste pole veel, võrdlus tekib hiljem.</small>';
+const spent=days.filter(x=>x.v>0).sort((a,b)=>b.v-a.v),top=spent[0],low=spent[spent.length-1];
+h+='<h2>Kallimad ja odavamad ajad</h2>'+line('Kalleim päev',eur(top.v),dm(top.d))+line('Odavaim ostupäev',eur(low.v),dm(low.d))+line('Ostudeta päevi',String(N-spent.length),N+' päevast');
+if(N>=14){const names=['Pühapäev','Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede','Laupäev'];
+const w=names.map((n,i)=>{const a=days.filter(x=>new Date(x.d+'T12:00').getDay()===i);return [n,sum(a,'v')/a.length]}).sort((a,b)=>b[1]-a[1]);
+h+=line('Kalleim nädalapäev',eur(w[0][1]),w[0][0]+', keskmine')+line('Odavaim nädalapäev',eur(w[6][1]),w[6][0]+', keskmine');
+for(let i=0;i<N;i+=7){const a=days.slice(i,i+7);h+=line((i/7+1)+'. nädal',eur(sum(a,'v')),dm(a[0].d)+' – '+dm(a[a.length-1].d))}}
+else h+='<small>Nädalapäevade ja nädalate võrdlus ilmub 14 päeva järel.</small>';
+h+='<h2>Suurimad ostud</h2>'+[...E].sort((a,b)=>b.amount-a.amount).slice(0,3).map(x=>line(x.title||x.cat,eur(x.amount),dm(x.date)+' • '+who(x.by))).join('');
+h+='<h2>Kasulik teada</h2>'+line('Keskmine päevas',eur(K/N),'ainult ostud, arveteta');
+if(now&&N>=7){const len=new Date(+month.slice(0,4),+month.slice(5),0).getDate(),more=K/N*Math.max(0,len-N);h+=line('Prognoos: kuu lõpus jääb',eur(free(month)-more),'kui ostate samas tempos')}
+if(I){h+=line('Arved sissetulekust',Math.round(B/I*100)+'%')+line('Säästudesse sissetulekust',Math.round(sum(mv())/I*100)+'%')}
+const c=[...new Set(E.map(x=>x.cat))].map(c=>[c,sum(E.filter(x=>x.cat===c))]).sort((a,b)=>b[1]-a[1])[0];
+h+=line('Säästukoht: '+c[0],eur(c[1]*.1),'Nii palju jääks alles, kui kulutate siin 10% vähem');
+return h}
 function info(k){const I=sum(inc()),A=sum(bills()),K=sum(exp());let t,h='';
 if(k==='I'){t='Kogu sissetulek: '+eur(I);for(const p of ['n1','n2']){const a=inc().filter(x=>x.who===p);h+=`<h2>${esc(D[p])}: <span class="g">${eur(sum(a))}</span></h2>`+a.map(x=>line(x.title,eur(x.amount),dm(x.date))).join('')}}
 if(k==='A'){t='Arved kokku: '+eur(A);for(const p of ['n1','n2','both','']){const a=bills().filter(b=>(b.by||'')===p);if(a.length)h+=line(who(p),eur(sum(a.filter(paid))),'makstud • maksmata '+eur(sum(a.filter(b=>!paid(b)))))}
 h+='<h2>Kõik arved</h2>'+bills().map(b=>line(b.title,eur(b.amount),who(b.by)+' • '+(paid(b)?'makstud':'maksmata'))).join('')}
 if(k==='K'){t='Muud kulud: '+eur(K);for(const p of ['n1','n2'])h+=line(D[p],eur(sum(exp().filter(x=>x.by===p))));h+='<h2>Kõik kulud</h2>'+exp().map(x=>line(x.title||x.cat,eur(x.amount),x.cat+' • '+dm(x.date)+' • '+who(x.by))).join('')}
 if(k==='F'){t='Vaba jääk: '+eur(I-A-K);h=line('Sissetulek',eur(I))+line('Arved','-'+eur(A))+line('Muud kulud','-'+eur(K))+line('Säästudesse',eur(-sum(mv())));t='Vaba jääk: '+eur(free(month))}
+if(k==='S'){t='Kuu analüüs';h=analysis()}
 if(k==='T'){const a=D.expenses.filter(x=>x.date===today);t='Täna kulutatud: '+eur(sum(a));for(const p of ['n1','n2'])h+=line(D[p],eur(sum(a.filter(x=>x.by===p))));h+=a.map(x=>line(x.title||x.cat,eur(x.amount),who(x.by))).join('')}
 $('modal').innerHTML=`<form class="card"><h2>${t}</h2>${h}<button type="button" class="btn gray" data-close>Sulge</button></form>`;$('modal').hidden=false}
 const approx=(b,m)=>b.vary&&!(b.vals&&m in b.vals);
@@ -140,7 +168,7 @@ function list(){const a=exp().filter(x=>(!qc||x.cat===qc)&&(x.title+x.cat).toLow
 const V={
 o(){const I=sum(inc()),A=sum(bills()),K=sum(exp()),S=sum(mv()),F=free(month),U=sum(bills().filter(b=>!paid(b)));
 const st=(t,n,sub,i,c,bg,cls='')=>`<button class="card stat tap ${cls}" data-info="${{'Kogu sissetulek':'I','Arved kokku':'A','Muud kulud':'K','Vaba jääk':'F'}[t]}"><div class="row between"><small>${t}</small><div class="ico" style="background:${bg};color:${c}">${ic(i)}</div></div><b>${eur(n)}</b><small ${sub.startsWith('Maksmata:')?'style="color:#d97706;font-weight:500"':''}>${sub}</small></button>`;
-return `<div class="grid">${st('Kogu sissetulek',I,['n1','n2'].map(p=>esc(D[p])+': '+eur(sum(inc().filter(x=>x.who===p)))).join('<br>'),'trending-up','#059669','#ecfdf5')}${st('Arved kokku',A,'Maksmata: '+eur(U),'receipt','#4f46e5','#eef2ff')}${st('Muud kulud',K,exp().length+' tehingut','trending-down','#d97706','#fffbeb')}${st('Vaba jääk',F,'Säästetud: '+eur(D.goals.reduce((t,g)=>t+saved(g),0)),'wallet','#fff','#ffffff33','free')}</div>
+return `<button class="btn" data-info="S">${ic('trending-up')}Kuu analüüs</button><div class="grid">${st('Kogu sissetulek',I,['n1','n2'].map(p=>esc(D[p])+': '+eur(sum(inc().filter(x=>x.who===p)))).join('<br>'),'trending-up','#059669','#ecfdf5')}${st('Arved kokku',A,'Maksmata: '+eur(U),'receipt','#4f46e5','#eef2ff')}${st('Muud kulud',K,exp().length+' tehingut','trending-down','#d97706','#fffbeb')}${st('Vaba jääk',F,'Säästetud: '+eur(D.goals.reduce((t,g)=>t+saved(g),0)),'wallet','#fff','#ffffff33','free')}</div>
 ${(()=>{const p=prev(month),had=inc(p).length,left=had?free(p)-sum(D.moves.filter(m=>m.carry===month)):0,row=(t,n,o)=>line(t,eur(n),had?'eelmine kuu '+eur(o):'');return `<div class="card"><h2>Kuu kokkuvõte</h2>${row('Teenisime',I,sum(inc(p)))}${row('Kulutasime',A+K,sum(bills(p))+sum(exp(p)))}${row('Säästsime',S,sum(mv(p)))}${had?line('Eelmisest kuust jäi üle',eur(left),'ei ole vaba jäägi sees'):''}</div>`})()}<div class="card"><h2>Kuu rahavoog</h2>${chart([I,A,K,F])}</div><div class="card"><h2>Kulud kategooriate kaupa</h2>${donut()}</div>
 <div class="card"><div class="row between"><h2>Viimased ostud ja kulud</h2><button class="g" data-tab="e"><b>Vaata kõiki →</b></button></div>${exp().slice(0,3).map(x=>expRow(x)).join('')}</div>`},
 t(){return `<div><h1>Sissetulekud</h1><small>${mname()} kokku: <b class="g">${eur(sum(inc()))}</b></small></div><div class="grid">${['n1','n2'].map(p=>`<div class="card stat"><small>${esc(D[p])}</small><b>${eur(sum(inc().filter(x=>x.who===p)))}</b></div>`).join('')}</div>${add('incomes','Lisa tulu')}
